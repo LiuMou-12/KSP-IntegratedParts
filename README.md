@@ -1,27 +1,30 @@
-BUG Feedback: liumou_2026@qq.com
+#集成部件
 
-· KSP 版本（1.12.x 具体哪个）
-· 是否装了 ModuleManager、版本号
-· 是否装了 IntegratedParts.dll（还是纯配置模式）
-· KSP.log 或 Player.log 里含 IntegratedParts 的行
-· 复现步骤（哪个部件、VAB 还是飞行中、右键菜单显示什么）
+**《坎巴拉太空计划》1.12.x版本的集成式无人控制器改造。**
 
-概述
+-版本：1.0.0
+-目标：KSP 1.12.x（Unity 2019.4 / Mono .NET 4.x）
+-无新增部件 · ModuleManager补丁 · 英文/中文本地化
 
-IntegratedParts 不会为KSP添加任何新部件。它通过 ModuleManager 补丁，在现有的原装指令舱、座舱和燃料箱上附加一个探测级指令舱。原有的载人指令舱保持原样——其乘员、飞行员及遥测检查均不会被绕过。
+##概述
 
-控制行为遵循与原版探针核心相同的规则：
+IntegratedParts 不会**添加任何新部件。它通过 ModuleManager 补丁，在现有的原装指令舱、座舱和燃料箱上附加一个探测级指令舱。原有的载人指令舱保持原样——其乘员、飞行员及遥测检查均不会被绕过。
 
-断电：附加模块会消耗电荷，并在断电时失去控制。
-信号丢失：需要遥测；当CommNet链路中断时，飞行器将失去控制（仅在难度设置要求使用链路时生效）。
+它还提供一种混合燃料改装方案：原厂火箭贮箱可在携带液氧/液氢推进剂的同时，额外储备单组元推进剂，且在生涯模式下实现了成本与湿重的平衡。
 
-##功能
+Control behavior follows the same rules as stock probe cores:
+
+- **Power loss:** the added module drains ElectricCharge and loses control when out of power.
+- **Signal loss:** telemetry is required; the vessel loses control when the CommNet link is lost (only when the difficulty setting requires a link).
+
+## Features
 
 - **Additive retrofit** — a probe-grade `ModuleCommand` is appended to manned pods / cockpits and fuel tanks. The original command module keeps its stock logic unchanged.
-- **编辑器中的逐部件安装**— 在 VAB/SPH 中，右键点击某个部件即可安装或移除无人控制器。该设置会随飞行器保存；飞行中无法切换，且不会注册任何动作组。
+- **Per-part install in the editor** — in the VAB/SPH, right-click a part to install or remove the unmanned controller. The choice persists with the vessel; it cannot be toggled in flight and no action groups are registered.
 - **Status display** — the part's right-click panel shows "Installed / Not installed" and, in flight, whether the craft is controllable or out of control.
 - **Baked at build time** — installed modules are written into the craft during assembly and stay fixed after launch.
 - **Stock-aligned rules** — power and telemetry decisions are computed by the stock `ModuleCommand` logic.
+- **Combined fuel (LF/OX + RCS)** — stock rocket tanks holding both LiquidFuel and Oxidizer also carry a reserve of MonoPropellant, so one tank stores both rocket fuel and RCS fuel. Original LF/OX capacity is unchanged. Added RCS capacity pays its own cost uplift and wet mass, and inherits the tank's stock tech gate — no free capacity or mass (see the balance section).
 
 ## How it works
 
@@ -64,7 +67,8 @@ IntegratedParts/
         │       ├── IntegratedParts.cs     # Editor toggle + status PartModule source
         │       └── IntegratedParts.csproj # Visual Studio / Rider project
         └── Patches/
-            └── IntegratedParts.cfg       # Retrofit patches: pods / fuel tanks
+            ├── IntegratedParts.cfg       # Retrofit patches: pods / fuel tanks
+            └── CombinedFuel.cfg          # Combined fuel: embedded RCS monopropellant
 ```
 
 ## Installation
@@ -107,26 +111,81 @@ Dependency: `mono-mcs` (`sudo apt install mono-mcs`).
 
 ## Usage
 
+1. **Build:** assemble the rocket in the VAB/SPH as usual. Stock fuel tanks and pods already carry the retrofit controller; remove it per-part if needed.
+2. **Flight:** the appended probe module works under the stock rules. There is no flight-time master switch and nothing is bound to action groups.
+3. **Manned flight still works:** kerbals can still sit in the pod; the original manned command module keeps working, and the appended probe module is just an extra unmanned control source.
 
+### Tuning the part filter
 
+By default the patch matches command parts and fuel tanks by category. To retrofit only specific parts:
 
-
-###调整部件筛选器
-
-默认情况下，补丁会按类别匹配命令部件和燃料箱。若要仅改装特定部件：
-
--将`@PART[*]`在补丁中替换为显式的部件列表，例如。
+- Replace `@PART[*]` in the patch with an explicit part list, e.g.
   `@PART[mk3CommandPod,mk2CommandPod,fuelTankLarge]:HAS[...]`
--燃料箱由`@MODULE[ModuleFuelTanks]`匹配；指令舱由`@MODULE[ModuleCommand]`匹配。向`HAS[]`添加更多模块条件，以扩展至结构部件或解耦器。
+- Fuel tanks are matched by their resource node (`@RESOURCE[LiquidFuel]`); command parts by `@MODULE[ModuleCommand]`. Add more module or resource conditions to `HAS[]` to extend to structural parts or decouplers.
 
-##兼容性与限制
+## Career balance (combined fuel)
 
--兼容：**KSP 1.12.x（Unity 2019.4 / Mono .NET 4.x）。
--不支持：**KSP 2（不同的模组系统、API 和打包方式）。
+- **No free capacity:** original LF/OX capacity stays the same; the addition is a separate MonoPropellant reserve (default 20 units).
+- **Cost uplift:** added RCS capacity raises part `cost` at about 3 funds/unit (default +60 funds), between the unit prices of stock RCS tanks (FL-R20 ≈ 10/u, FL-R120 ≈ 2.75/u, FL-R750 ≈ 2.4/u).
+- **Wet mass counted:** MonoPropellant density is 0.004 t/unit; wet mass is added automatically by KSP at that density. Dry mass is unchanged (the shared casing is the inherent advantage of an integrated retrofit).
+- **Tech gate unchanged:** the tank's stock `TechRequired` still applies; nothing is unlocked earlier.
+- **Tunable:** capacity and cost live in `Patches/CombinedFuel.cfg`. The default is a single conservative reserve for every tank; to tier by tank size (less on small tanks, more on large ones), split the patch by part-name lists.
 
--没有安装任何改装部件的飞行器无法操控——这是KSP的基本规则。
+## Compatibility and limits
+
+- **Compatible with:** KSP 1.12.x (Unity 2019.4 / Mono .NET 4.x).
+- **Not supported:** KSP 2 (different modding system, API and packaging).
+- **Stock-aligned failure:** control is lost when out of ElectricCharge; signal loss only applies when CommNet is enabled and the difficulty setting requires a link, matching stock probe cores.
+- A vessel without any retrofitted part cannot be controlled — this is a KSP baseline rule.
 -载人舱段可以同时搭载原有的载人指令舱和附加的探测器舱段；主动控制源由原版KSP逻辑决定，本模组不会对其进行覆盖。
--补丁默认包含指令部件和燃料箱；可根据需要缩小或扩大匹配范围。
+- The patch defaults to command parts and fuel tanks; the match range can be narrowed or extended as needed.
+
+## Bug reports
+
+### Contact
+
+If you run into an issue, please send a report to:
+
+- **Email:** **liumou_2026@qq.com** (include `IntegratedParts` in the subject)
+
+###报告格式
+
+请填写下方模板，并将其与任何截图、日志或存档/世界文件一并发送：
+
+```文本
+[MOD] 集成零件 1.0.0
+[KSP 版本] 例如 1.12.3
+[操作系统] 例如 Windows 10 / Linux
+[ModuleManager] 已安装 / 未安装（如已知版本）
+
+[MOD环境]
+- 其他已安装的模组：（截图或 GameData 列表）
+- 仅使用此MOD即可复现 + MM：是 / 否
+
+[复现步骤]
+1. 场景（VAB / SPH / 飞行）；
+2. 哪一部分进行了操作，以及如何操作；
+3. 接下来发生了什么。
+
+[描述]
+- 实际结果：（您看到的内容）
+- 预期结果：（应该发生的情况）
+- 附件：零件/工艺截图（如有）
+
+[日志文件]
+- Windows：<KSP安装目录>/KSP_x64_Data/Output_log.txt
+- 请提供完整的错误堆栈信息
+
+[工艺 / 存档文件]
+- 如果问题可复现，请附上对应的 .craft 文件或存档
+```
+
+###报告前的快速自检
+
+-是否已安装**ModuleManager**？
+-您使用的是**KSP 1.12.x**版本吗（不支持KSP 2）？
+-如果编辑器按钮/状态显示缺失，是否已`IntegratedParts.dll`编译并放置在`Plugins/`?
+-移除其他模组后问题是否仍然存在，以排除冲突的可能性？
 
 ##许可证
 
