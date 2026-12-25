@@ -1,17 +1,13 @@
-#集成部件
+# Integrated Components
 
-**《坎巴拉太空计划》1.12.x版本的集成式无人控制器改造。**
+**Integrated Unmanned Controller Modification for Kerbal Space Program 1.12.x Version.**
 
--目标：KSP 1.12.x（Unity 2019.4 / Mono .NET 4.x）
--无新增部件 
-· ModuleManager补丁 
-· 英文/中文本地化
+- Target: KSP 1.12.x (Unity 2019.4 / Mono .NET 4.x)
+- No new components added
+· ModuleManager Patch
+· English/Chinese Localization
 
-##概述
-
-IntegratedParts 不会**添加任何新部件。它通过 ModuleManager 补丁，在现有的原装指令舱、座舱和燃料箱上附加一个探测级指令舱。原有的载人指令舱保持原样——其乘员、飞行员及遥测检查均不会被绕过。
-
-它还提供一种混合燃料改装方案：原厂火箭贮箱可在携带液氧/液氢推进剂的同时，额外储备单组元推进剂，且在生涯模式下实现了成本与湿重的平衡。
+##Overview
 
 Control behavior follows the same rules as stock probe cores:
 
@@ -138,7 +134,7 @@ By default the patch matches command parts and fuel tanks by category. To retrof
 - **Not supported:** KSP 2 (different modding system, API and packaging).
 - **Stock-aligned failure:** control is lost when out of ElectricCharge; signal loss only applies when CommNet is enabled and the difficulty setting requires a link, matching stock probe cores.
 - A vessel without any retrofitted part cannot be controlled — this is a KSP baseline rule.
--载人舱段可以同时搭载原有的载人指令舱和附加的探测器舱段；主动控制源由原版KSP逻辑决定，本模组不会对其进行覆盖。
+-The manned module can simultaneously accommodate the original manned command module and an additional probe module; the active control source is determined by the original KSP logic, and this mod will not override it.
 - The patch defaults to command parts and fuel tanks; the match range can be narrowed or extended as needed.
 
 ## Bug reports
@@ -149,45 +145,45 @@ If you run into an issue, please send a report to:
 
 - **Email:** **liumou_2026@qq.com** (include `IntegratedParts` in the subject)
 
-###报告格式
+### Report Format
 
-请填写下方模板，并将其与任何截图、日志或存档/世界文件一并发送：
+Please fill out the template below and send it along with any screenshots, logs, or save/world files:
 
-```文本
-[MOD] 集成零件 1.0.0
-[KSP 版本] 例如 1.12.3
-[操作系统] 例如 Windows 10 / Linux
-[ModuleManager] 已安装 / 未安装（如已知版本）
+```text
+[MOD] Integrated Parts 1.0.0
+[KSP Version] For example, 1.12.3
+[Operating System] For example, Windows 10 / Linux
+[ModuleManager] Installed / Not Installed (if known version)
 
-[MOD环境]
-- 其他已安装的模组：（截图或 GameData 列表）
-- 仅使用此MOD即可复现 + MM：是 / 否
+[MOD Environment]
+- Other installed mods: (screenshot or GameData list)
+- Using this MOD alone can reproduce + MM: Yes / No
 
-[复现步骤]
-1. 场景（VAB / SPH / 飞行）；
-2. 哪一部分进行了操作，以及如何操作；
-3. 接下来发生了什么。
+[Reproduction Steps]
+1. Scene (VAB / SPH / Flight);
+2. Which part was operated on, and how it was operated;
+3. What happened next.
 
-[描述]
-- 实际结果：（您看到的内容）
-- 预期结果：（应该发生的情况）
-- 附件：零件/工艺截图（如有）
+[Description]
+- Actual result: (What you see)
+- Expected outcome: (What should happen)
+- Attachment: Parts/process screenshots (if any)
 
-[日志文件]
-- Windows：<KSP安装目录>/KSP_x64_Data/Output_log.txt
-- 请提供完整的错误堆栈信息
+[Log File]
+- Windows: <KSP installation directory>/KSP_x64_Data/Output_log.txt
+- Please provide the complete error stack trace.
 
-[工艺 / 存档文件]
-- 如果问题可复现，请附上对应的 .craft 文件或存档
+[Process / Archive Document]
+- If the issue is reproducible, please include the corresponding .craft file or archive.
 ```
 
-###报告前的快速自检
+### Quick Self-Check Before the Report
 
--是否已安装**ModuleManager**？
--您使用的是**KSP 1.12.x**版本吗（不支持KSP 2）？
--如果编辑器按钮/状态显示缺失，是否已`IntegratedParts.dll`编译并放置在`Plugins/`?
--移除其他模组后问题是否仍然存在，以排除冲突的可能性？
+- Has **ModuleManager** been installed?
+- Are you using the **KSP 1.12.x** version (KSP 2 is not supported)?
+- If the editor buttons/status display is missing, has `IntegratedParts.dll` been compiled and placed in `Plugins/`?
+- Does the issue persist after removing other modules to rule out the possibility of conflicts?
 
-##许可证
+## License
 
-根据MIT许可证发布。
+Released under the MIT License.
