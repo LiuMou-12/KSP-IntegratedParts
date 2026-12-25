@@ -1,4 +1,5 @@
-[正在上传 README.en.md…]()
+BUG Feedback: liumou_2026@qq.com
+
 #集成部件
 
 **《Kerbal Space Program》1.12.x 版本的集成式无人控制器改装。**
