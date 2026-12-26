@@ -5,6 +5,7 @@ Please use the following format to facilitate issue tracking.
 
 [MOD] IntegratedParts 1.0.1
 [KSP version] For example, 1.12.3
+
 [Operating System] For example, Windows 10 / Linux
 [ModuleManager] Installed / Not Installed (if known version)
 
